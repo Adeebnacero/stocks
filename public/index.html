@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSE picks board</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A light, warm-white board of Johannesburg Stock Exchange shares. Three chart cards show the top risers by week, month, 3 months or year, and three panels list quick wins, short term and longer term shares in low-cost and higher-cost groups, each with a small price line. Tap a share for its chart and range. A stock screener or watchlist prototype.">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--font:Geist,system-ui,sans-serif;--bg:#fdfcf9;--card:#fff;--fill:#f3f1eb;--on:#fff;--line:#e9e6dd;--ink:#15181c;--mute:#65645c;--up:#0a7a4d;--down:#c23b40;--warn:#fff0d6;--wink:#684404}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ol{margin:0;padding:0}h1,h2,h3{font-weight:600;letter-spacing:-.02em}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.ic{width:20px;height:20px;display:block}.spark{display:block;width:100%;height:100%;overflow:visible}
+.rise{color:var(--up)}.fall{color:var(--down)}
+.wrap{max-width:1200px;margin:auto;padding-inline:clamp(16px,3.5vw,32px)}
+.badge{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:13px;background:var(--fill)}
+.seg{display:inline-flex;background:var(--fill);border-radius:12px;padding:4px;max-width:100%}
+.seg button{min-height:40px;padding:0 14px;border-radius:9px;color:var(--mute);font-weight:500;font-size:15px;text-align:center}
+.seg button[aria-pressed=true]{background:var(--on);color:var(--ink)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+#sheet{border:0;padding:0;margin:0 0 0 auto;height:100dvh;max-height:none;width:min(480px,100vw);max-width:none;background:var(--card);color:var(--ink);overflow-y:auto}
+#sheet::backdrop{background:rgba(5,6,10,.55)}
+.sh-in{padding:24px clamp(18px,4vw,30px) 36px}
+.sh-top{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+.sh-top h2{font-size:24px;line-height:1.15}.sh-top p,.mute{color:var(--mute);margin:0}
+.small{font-size:14px;margin-top:12px}
+.x{width:44px;height:44px;border-radius:50%;background:var(--fill);display:grid;place-items:center}
+.sh-price{display:flex;align-items:baseline;gap:12px;margin-top:22px}.sh-price b{font-size:40px;font-weight:600;letter-spacing:-.03em;line-height:1.1}.sh-price span{font-size:18px;font-weight:600}
+.plot{position:relative;margin:18px 0 14px}.plot svg{display:block;width:100%;height:220px;touch-action:pan-y}
+.plot text{font:13px var(--font);fill:var(--mute)}.grid{stroke:var(--line)}.dot{fill:currentColor;stroke:var(--card);stroke-width:2}
+#sh-tip{position:absolute;opacity:0;pointer-events:none;background:var(--ink);color:var(--card);font-size:13px;padding:5px 9px;border-radius:7px;white-space:nowrap}
+#sheet h3{font-size:16px;margin:26px 0 10px}
+.moves{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.moves div{background:var(--fill);border-radius:12px;padding:10px 12px}.moves span{display:block;font-size:13px;color:var(--mute)}.moves b{font-weight:600}
+.rng{height:6px;border-radius:3px;background:var(--line);position:relative;margin:14px 8px 10px}.rng i{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid var(--card);transform:translate(-50%,-50%)}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.note{display:flex;gap:12px;background:var(--warn);color:var(--wink);border-radius:14px;padding:14px;margin-top:24px}.note p{margin:0}.note .ic{flex:none;margin-top:2px}
+.buyline{margin:22px 0 14px}.out{display:block;text-align:center;text-decoration:none;background:var(--ink);color:var(--card);border-radius:12px;padding:13px;font-weight:600}
+@media(max-width:600px){#sheet{width:100vw;height:auto;max-height:92dvh;margin:auto 0 0;border-radius:22px 22px 0 0}}
+
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:20px}
+nav strong{white-space:nowrap;display:flex;gap:10px;align-items:center;font-size:17px;font-weight:600}nav span{color:var(--mute);font-size:14px;text-align:right}
+.hd{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin:clamp(18px,3vw,36px) 0 22px}
+h1{font-size:clamp(30px,4.2vw,44px);line-height:1.08;letter-spacing:-.035em}
+#top{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:14px}
+.t{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;height:300px}
+.t:hover{box-shadow:0 12px 32px rgba(40,36,20,.1)}.row:hover{background:#f8f6f1}.seg button[aria-pressed=true]{box-shadow:0 1px 3px rgba(30,28,20,.16)}
+.t:first-child{--card:#103c3b;--line:#103c3b;--fill:rgba(255,255,255,.12);--ink:#fff;--mute:#b4cfcb;--up:#93e6bd;color:#fff}
+.t .in{padding:20px 20px 0}.who{display:flex;gap:12px;align-items:center}.who strong{display:block;font-weight:600;line-height:1.25}.who small{color:var(--mute);font-size:14px}
+.t .big{font-size:clamp(30px,3.6vw,40px);font-weight:600;letter-spacing:-.035em;line-height:1;margin-top:20px;display:block}
+.t:first-child .big{font-size:clamp(44px,6vw,68px)}
+.t .g{flex:1;margin-top:14px;min-height:60px}
+.cap{color:var(--mute);font-size:14px;margin:12px 0 0}
+#tabs{display:none}
+#streams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:clamp(36px,5vw,60px);align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 10px 12px}
+.ph{padding:0 12px}.ph h2{font-size:23px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.ph h2 span{font-size:15px;font-weight:400;color:var(--mute);letter-spacing:0}
+.ph p{color:var(--mute);font-size:14px;margin-top:6px;min-height:3em}
+.panel h3{font-size:14px;font-weight:500;color:var(--mute);letter-spacing:0;padding:18px 12px 6px}
+.none{padding:8px 12px;color:var(--mute)}
+.note p+p{margin-top:6px}
+.row{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) 58px auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px}
+.row .badge{width:40px;height:40px;border-radius:12px;color:#3b3e42}.row strong{display:block;font-weight:500;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row small{color:var(--mute);font-size:14px}.row .g{height:30px}.row .n{text-align:right}.row .n b{font-weight:600;display:block;line-height:1.25}
+footer{color:var(--mute);font-size:14px;padding-block:40px 56px}footer p{max-width:80ch;margin-bottom:8px}footer a{color:inherit}
+@media(max-width:1060px){#tabs{display:flex;margin-top:36px}#tabs button{flex:1;padding:0 6px}#streams{grid-template-columns:minmax(0,1fr);margin-top:14px}.panel{display:none}.panel.on{display:block}.ph p{min-height:0}.row{grid-template-columns:40px minmax(0,1fr) clamp(44px,18%,140px) 70px}}
+@media(max-width:700px){#top{grid-template-columns:1fr 1fr}.t{height:232px}.t:first-child{grid-column:1/-1;height:260px}.t .in{padding:16px 16px 0}.t:not(:first-child) .badge{display:none}.hd .seg{width:100%}.hd .seg button{flex:1;padding:0 4px}}
+</style></head><body>
+<div class="wrap"><nav><strong><span class="rise" id="mark"></span>JSE picks</strong><span id="when">Loading prices</span></nav>
+<div class="hd"><h1 id="h1"></h1><div class="seg" id="period" role="group" aria-label="Period"></div></div>
+<div id="top"></div><p class="cap" id="cap"></p>
+<div class="seg" id="tabs" role="group" aria-label="How long to hold"></div>
+<main id="streams"></main>
+<footer><p>Low cost means a share price under R100, which doesn't make a share good value.</p><p>The lists sort 32 well-known JSE shares by past price moves. They don't predict what comes next, and a 3 to 6 month holding can easily lose money. Check that a share is in your EasyEquities ZAR account. General information, not financial advice.</p><p id="src"></p></footer></div>
+<script src="picks.js"></script><script src="ui.js"></script>
+<script>{
+const $=i=>document.getElementById(i);let period="w1",tab="quick";
+const P={w1:["Week","this week"],m1:["Month","this month"],m3:["3 months","over 3 months"],y1:["Year","this year"]};
+$("mark").innerHTML=icon("up");
+const top=()=>{
+  const from=period==="y1"?"y1":"m6";
+  $("h1").textContent="Top risers "+P[period][1].replace("this year","over a year").replace("this week","over a week").replace("this month","over a month");
+  $("period").innerHTML=Object.keys(P).map(k=>`<button id="p-${k}" data-k="${k}" aria-pressed="${k===period}">${P[k][0]}</button>`).join("");
+  $("top").innerHTML=top3(period).map(s=>`<button class="t" data-code="${s.code}" data-from="${from}"><div class="in"><div class="who"><span class="badge">${icon(s.sector)}</span><div><strong>${s.name}</strong><small>${s.code} · ${rand(s.price)}</small></div></div><span class="big rise">${pct(s[period])}</span></div><div class="g">${spark(s,from,300,100)}</div></button>`).join("");
+  $("cap").textContent="Lines show the last "+(from==="y1"?"year":"6 months")+".";
+};
+$("period").onclick=e=>{const b=e.target.closest("button");if(b){period=b.dataset.k;top();$("p-"+period).focus()}};
+const tabs=()=>{$("tabs").innerHTML=STREAMS.map(s=>`<button id="t-${s.id}" data-s="${s.id}" aria-pressed="${s.id===tab}">${s.name}</button>`).join("");document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="s-"+tab))};
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b){tab=b.dataset.s;tabs();$("t-"+tab).focus()}};
+const list=(a,r)=>a.length?a.map(r).join(""):`<p class="none">No share meets the rule today.</p>`;
+const draw=()=>{
+$("streams").innerHTML=STREAMS.map(st=>{const f=SPAN[st.id],r=s=>`<button class="row" data-code="${s.code}" data-from="${f}"><span class="badge">${icon(s.sector)}</span><div><strong>${s.name}</strong><small>${rand(s.price)}</small></div><div class="g">${spark(s,f,58,30,false)}</div><div class="n"><b class="rise">${pct(st.score(s))}</b><small>${st.id==="long"?"a year":st.id==="year"?"1 year":"average"}</small></div></button>`;
+ return `<section class="panel" id="s-${st.id}"><div class="ph"><h2>${st.name}<span>${st.span}</span></h2><p>${st.rule}</p></div><h3>Low cost, under R100</h3>${list(picks(st,true),r)}<h3>Higher cost</h3>${list(picks(st,false),r)}</section>`}).join("");
+top();tabs();
+};
+const start=data=>{
+  setPrices(data);draw();
+  const last=Math.max(...SHARES.map(s=>s.day)),old=Date.now()/864e5-last>5;
+  $("when").textContent=(old?"Not updated since ":"Prices from ")+dayText(last,true);
+  $("src").textContent="Prices: "+(data.source==="yahoo"?"Yahoo Finance, updated on weekdays after the JSE closes":"Sharenet")+". Dividends are not included."+(data.missing.length?" No current price for "+data.missing.map(c=>INFO[c]?.[0]||c).join(", ")+", left out for now.":"");
+};
+fetch("/api/picks").then(r=>{if(!r.ok)throw 0;return r.json()}).then(start).catch(()=>{$("when").textContent="Prices unavailable";$("h1").textContent="Prices couldn't load. Try again in a few minutes."});
+}</script></body></html>
