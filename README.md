@@ -5,7 +5,7 @@ A one-page board of 32 JSE shares, sorted into quick wins (3 to 6 months), short
 - `public/` is the page. `public/picks.js` holds the share names, notes and ranking rules.
 - `lib/prices.js` gets daily prices from Yahoo Finance. `lib/codes.js` lists the shares.
 - `/api/picks` serves the stored prices. `/api/refresh` updates them, and Vercel calls it on weekdays between 18:00 and 19:00 South African time (`vercel.json`).
-- If an update fails, the last good prices stay up. `lib/seed.json` is the starting copy, used if prices can't be fetched during a build.
+- If an update fails, the last good prices stay up. `lib/seed.json` is the starting copy, used until the first update works.
 
 To add a share, add its JSE code to `lib/codes.js` and its name and sector to `INFO` in `public/picks.js`.
 
