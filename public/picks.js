@@ -46,6 +46,14 @@ const KEYS = ["w1","m1","m3","m6","y1","y3","y5"];
 const LABEL = {w1:"1 week",m1:"1 month",m3:"3 months",m6:"6 months",y1:"1 year",y3:"3 years",y5:"5 years"};
 const LOW_COST_MAX = 100;
 const dayText = (d, year) => new Date(d*864e5).toLocaleDateString("en-GB",{day:"numeric",month:"short",...(year?{year:"numeric"}:{}),timeZone:"UTC"});
+// The latest weekday 16:00 UTC (18:00 in South Africa) that has passed. The
+// scheduled update can start up to an hour after that, so allow for it.
+const lastUpdateDue = (now=Date.now()) => {
+  const d = new Date(now - 17*36e5); // before 17:00 UTC this lands on the day before
+  d.setUTCHours(16,0,0,0);
+  while ([0,6].includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate()-1);
+  return d.getTime();
+};
 let SHARES = [], DAILY = false;
 const setPrices = data => {
   DAILY = data.daily;
@@ -81,4 +89,4 @@ const top3 = k => SHARES.filter(s=>s[k]!==null).sort((a,b)=>b[k]-a[k]).slice(0,3
 const rand = n => "R"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/,/g,"\u00a0");
 const pct = (n,d=1) => n===null?"No data":(n>0?"+":n<0?"\u2212":"")+Math.abs(n).toFixed(d)+"%";
 const buys = (s,amount=1000) => { const n=amount/s.price; return n>=10?Math.floor(n)+" shares":n.toFixed(2)+(n>=1?" shares":" of a share"); };
-if (typeof module!=="undefined") module.exports={setPrices,shares:()=>SHARES,STREAMS,picks,top3,pct,INFO};
+if (typeof module!=="undefined") module.exports={lastUpdateDue,setPrices,shares:()=>SHARES,STREAMS,picks,top3,pct,INFO};

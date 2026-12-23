@@ -72,3 +72,14 @@ test("ranks shares by the published rules", () => {
   assert.deepEqual(names("long", false), ["CPI", "DSY", "SBK", "BTI"]);
   assert.deepEqual(P.top3("w1").map((s) => s.code), ["SDO", "NPN", "TKG"]);
 });
+
+test("knows when the last weekday update was due", () => {
+  const module = { exports: {} };
+  new Function("module", readFileSync(new URL("../public/picks.js", import.meta.url), "utf8"))(module);
+  const due = (iso) => new Date(module.exports.lastUpdateDue(Date.parse(iso))).toISOString().slice(0, 13);
+  assert.equal(due("2026-12-23T17:30:00Z"), "2026-12-23T16");
+  assert.equal(due("2026-12-23T16:30:00Z"), "2026-12-22T16");
+  assert.equal(due("2026-12-23T08:00:00Z"), "2026-12-22T16");
+  assert.equal(due("2026-12-27T20:00:00Z"), "2026-12-25T16");
+  assert.equal(due("2026-12-28T09:00:00Z"), "2026-12-25T16");
+});

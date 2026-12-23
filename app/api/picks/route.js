@@ -1,15 +1,19 @@
-import { loadPrices } from "../../../lib/store.js";
+import { building, loadPrices } from "../../../lib/store.js";
 import seed from "../../../lib/seed.json";
 
-export const dynamic = "force-dynamic";
+// Served as a stored page. If an update throws, Next.js keeps serving the last
+// good copy, so a bad run never empties the board.
+export const dynamic = "force-static";
+export const revalidate = 43200;
 export const maxDuration = 120;
 
 export async function GET() {
   try {
     return Response.json(await loadPrices());
   } catch (e) {
-    // Only reached when no update has ever worked on this deployment.
-    console.error("no stored prices, using the starting copy:", e.message);
+    // A build must not fail because the price service is down.
+    if (!building()) throw e;
+    console.error("no prices during build, using the starting copy:", e.message);
     return Response.json(seed);
   }
 }
