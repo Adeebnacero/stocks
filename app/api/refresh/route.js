@@ -1,5 +1,4 @@
-import { after } from "next/server";
-import { revalidateTag } from "next/cache";
+import { savedPrices, updatePrices } from "../../../lib/store.js";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -10,23 +9,18 @@ const HOUR = 3600e3;
 // sees that an update is overdue. It takes no input and does nothing if prices
 // are under an hour old, so it needs no password.
 export async function GET(request) {
-  // Pass the visitor's cookie on, in case the site is behind Vercel sign-in.
-  const init = { cache: "no-store", headers: { cookie: request.headers.get("cookie") ?? "" } };
-  const get = (path) => fetch(new URL(path, request.url), init);
   const by = request.headers.get("x-vercel-cron-schedule") ? "schedule" : "page";
-
-  const current = await get("/api/picks").then((r) => r.json()).catch(() => null);
-  if (current?.source === "yahoo" && Date.now() - Date.parse(current.updated) < HOUR) {
-    console.log(`refresh by ${by}: skipped, prices are from ${current.updated}`);
-    return Response.json({ ok: true, updated: current.updated });
+  const saved = await savedPrices();
+  if (saved && Date.now() - Date.parse(saved.updated) < HOUR) {
+    console.log(`refresh by ${by}: skipped, prices are from ${saved.updated}`);
+    return Response.json({ ok: true, updated: saved.updated });
   }
-  console.log(`refresh by ${by}: updating, prices were from ${current?.updated ?? "unknown"}`);
-  // "max" marks the prices stale but keeps serving them until new ones are ready.
-  revalidateTag("prices", "max");
-  // Stale prices are only replaced when something asks for them, so ask now.
-  after(async () => {
-    await get("/api/picks");
-    await get("/api/status");
-  });
-  return Response.json({ ok: true, updating: true });
+  try {
+    const { updated, missing } = await updatePrices();
+    console.log(`refresh by ${by}: updated at ${updated}, missing ${missing.length}, before that ${saved?.updated ?? "nothing"}`);
+    return Response.json({ ok: true, updated });
+  } catch (e) {
+    console.error(`refresh by ${by}: failed, keeping prices from ${saved?.updated ?? "nothing"}: ${e.message}`);
+    return Response.json({ ok: false, updated: saved?.updated ?? null }, { status: 502 });
+  }
 }

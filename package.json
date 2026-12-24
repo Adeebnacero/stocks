@@ -9,9 +9,12 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@vercel/functions": "4.0.8",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
-  "engines": { "node": "24.x" }
+  "engines": {
+    "node": "24.x"
+  }
 }

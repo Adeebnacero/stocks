@@ -101,11 +101,13 @@ const start=data=>{
   $("src").textContent="Prices: "+(data.source==="yahoo"?"Yahoo Finance, updated on weekdays after the JSE closes":"Sharenet")+". Dividends are not included."+(data.missing.length?" No current price for "+data.missing.map(c=>INFO[c]?.[0]||c).join(", ")+", left out for now.":"");
 };
 const load=()=>fetch("/api/picks",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()});
-// If the evening update was missed, ask for it and redraw when it arrives.
-const catchUp=(data,tries=3)=>{
-  if(Date.parse(data.updated)>=lastUpdateDue()||!tries)return;
-  if(tries===3)fetch("/api/refresh").catch(()=>{});
-  setTimeout(()=>load().then(d=>{if(d.updated!==data.updated&&!sheet.open)start(d);catchUp(d,tries-1)}).catch(()=>{}),8000);
+// If the evening update was missed, ask for it and redraw when it is done.
+const catchUp=async data=>{
+  if(Date.parse(data.updated)>=lastUpdateDue())return;
+  const r=await fetch("/api/refresh");
+  if(!r.ok)return;
+  const d=await load();
+  if(sheet.open)sheet.addEventListener("close",()=>start(d),{once:true});else start(d);
 };
-load().then(d=>{start(d);catchUp(d)}).catch(()=>{$("when").textContent="Prices unavailable";$("h1").textContent="Prices couldn't load. Try again in a few minutes."});
+load().then(d=>{start(d);catchUp(d).catch(()=>{})}).catch(()=>{$("when").textContent="Prices unavailable";$("h1").textContent="Prices couldn't load. Try again in a few minutes."});
 }</script></body></html>
